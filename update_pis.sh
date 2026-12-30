@@ -11,7 +11,7 @@
 # update_pis.conf.example on the first run). It asks for the Pis' password
 # once (the same on all of them) and updates all the Pis at the same time.
 #
-# Needs sshpass:  sudo apt install sshpass
+# Needs sshpass:  sudo apt install sshpass   (macOS: brew install sshpass)
 
 set -uo pipefail
 
@@ -27,8 +27,9 @@ fi
 PI_USER=""
 PIS=()
 REPO_DIR="osc-vlc"
-# shellcheck source=/dev/null
-source <(sed 's/\r$//' "$CONF")  # in case it was saved with Windows line endings
+# Without any Windows line endings it was saved with. Not "source <(...)":
+# macOS's bash (3.2) reads nothing that way.
+eval "$(sed 's/\r$//' "$CONF")"
 
 REBOOT=0
 if [ "${1:-}" = --reboot ]; then
@@ -38,12 +39,14 @@ fi
 if [ -z "$PI_USER" ] || [[ "$PI_USER" == CHANGE_ME* ]]; then
     echo "Set PI_USER in $CONF first."; exit 1
 fi
+[ ${#PIS[@]} -gt 0 ] || { echo "No Pis listed in $CONF."; exit 1; }
 for pi in "${PIS[@]}"; do
     [[ "$pi" == CHANGE_ME* ]] && { echo "Fill in the IP addresses in $CONF first."; exit 1; }
 done
-[ ${#PIS[@]} -gt 0 ] || { echo "No Pis listed in $CONF."; exit 1; }
 command -v sshpass > /dev/null || {
-    echo "This needs sshpass. Install it with:  sudo apt install sshpass"; exit 1; }
+    if [ "$(uname)" = Darwin ]; then install="brew install sshpass"
+    else install="sudo apt install sshpass"; fi
+    echo "This needs sshpass. Install it with:  $install"; exit 1; }
 
 read -rs -p "Password for $PI_USER on the Pis: " PASSWORD; echo
 [ -n "$PASSWORD" ] || { echo "No password entered."; exit 1; }

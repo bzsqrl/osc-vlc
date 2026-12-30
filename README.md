@@ -358,7 +358,8 @@ runs `git pull` in the player folder, then `bash install.sh`, then restarts
 the player so the new version is running (all Pis at the same time). It runs
 in WSL (Ubuntu on Windows), Linux or macOS, and needs `sshpass`:
 ```bash
-sudo apt install sshpass
+sudo apt install sshpass     # WSL or Linux
+brew install sshpass         # macOS, with Homebrew (https://brew.sh)
 ```
 1. Run it once from the project folder (in WSL, the Windows folder is under
    `/mnt/c/...`):
